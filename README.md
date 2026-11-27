@@ -1,0 +1,17 @@
+# EIMS by Media Hive Solutions
+Multi-tenant, AI-powered Educational Institution Management System. **Status: M1a (data + security foundation).**
+
+## Setup
+```
+cp .env.example .env     # fill values; never commit
+npm i
+npx drizzle-kit generate # creates ./drizzle from src/db/schema
+npm run db:migrate       # tables + RLS + triggers + grants
+npm run db:seed:rbac
+npm run test:rbac        # no DB needed
+npm test                 # needs Postgres: tenant isolation tests
+```
+## Rules
+- App code reaches tenant data only through `withTenant()` (sets `app.institution_id` per transaction).
+- Every route/AI tool calls `authorize(principal, "resource:action", target)` before data access.
+- Runtime uses `eims_app` (no BYPASSRLS). `eims_platform` is for audited platform operations only.
