@@ -8,18 +8,39 @@
     "db:migrate": "tsx src/db/migrate.ts",
     "db:seed:rbac": "tsx src/db/seed-rbac.ts",
     "test": "vitest run",
-    "test:rbac": "node --experimental-strip-types --test tests/rbac.test.ts"
+    "test:rbac": "node --experimental-strip-types --test tests/rbac.test.ts",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "node --experimental-strip-types --test tests/rbac.test.ts tests/routes.test.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.44.0",
     "postgres": "^3.4.5",
-    "zod": "^3.25.0"
+    "zod": "^3.25.0",
+    "next": "^15.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@supabase/ssr": "^0.6.1",
+    "@supabase/supabase-js": "^2.49.0",
+    "@upstash/ratelimit": "^2.0.5",
+    "@upstash/redis": "^1.34.0",
+    "lucide-react": "^0.468.0",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.0.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "drizzle-kit": "^0.31.0",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",
     "vitest": "^3.0.0",
-    "@types/node": "^22.0.0"
+    "@types/node": "^22.0.0",
+    "tailwindcss": "^4.0.0",
+    "@tailwindcss/postcss": "^4.0.0",
+    "postcss": "^8.4.49",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0"
   }
 }

@@ -1,5 +1,5 @@
 # EIMS by Media Hive Solutions
-Multi-tenant, AI-powered Educational Institution Management System. **Status: M1a (data + security foundation).**
+Multi-tenant, AI-powered Educational Institution Management System. **Status: M1b (app shell + authentication) on top of M1a (data + security foundation).**
 
 ## Setup
 ```
@@ -15,3 +15,11 @@ npm test                 # needs Postgres: tenant isolation tests
 - App code reaches tenant data only through `withTenant()` (sets `app.institution_id` per transaction).
 - Every route/AI tool calls `authorize(principal, "resource:action", target)` before data access.
 - Runtime uses `eims_app` (no BYPASSRLS). `eims_platform` is for audited platform operations only.
+
+## Run the app
+```
+npm run dev      # http://localhost:3000
+npm run typecheck
+npm run test:unit
+```
+See `docs/M1b.md` for the auth flow and Supabase setup.
