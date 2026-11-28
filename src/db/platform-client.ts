@@ -10,5 +10,5 @@ import * as schema from "./schema/index";
  *  - /platform (Media Hive) operations
  * Never use it for tenant feature code; use withTenant() instead.
  */
-const sql = postgres(process.env.DATABASE_PLATFORM_URL!, { max: 5 });
+const sql = postgres(process.env.DATABASE_PLATFORM_URL!, { max: 3, prepare: false });
 export const platformDb = drizzle(sql, { schema });

@@ -13,7 +13,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:unit": "node --experimental-strip-types --test tests/rbac.test.ts tests/routes.test.ts"
+    "test:unit": "node --experimental-strip-types --test tests/rbac.test.ts tests/routes.test.ts",
+    "db:seed:demo": "tsx src/db/seed-demo.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.44.0",
@@ -29,7 +30,8 @@
     "lucide-react": "^0.468.0",
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.0.0",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "recharts": "^2.15.0"
   },
   "devDependencies": {
     "drizzle-kit": "^0.31.0",

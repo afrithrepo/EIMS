@@ -6,7 +6,11 @@ CREATE SCHEMA IF NOT EXISTS app;
 -- Roles (set passwords out-of-band; never commit them)
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='eims_app')      THEN CREATE ROLE eims_app      LOGIN NOSUPERUSER NOBYPASSRLS; END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='eims_platform') THEN CREATE ROLE eims_platform LOGIN NOSUPERUSER BYPASSRLS;   END IF;
+  -- On Supabase, creating BYPASSRLS roles needs superuser. Use the built-in `postgres` role for DATABASE_PLATFORM_URL instead.
+  BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='eims_platform') THEN CREATE ROLE eims_platform LOGIN NOSUPERUSER BYPASSRLS; END IF;
+  EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'eims_platform not created; use the postgres role for DATABASE_PLATFORM_URL';
+  END;
 END $$;
 
 CREATE OR REPLACE FUNCTION app.current_institution() RETURNS uuid
@@ -70,20 +74,20 @@ CREATE POLICY tenant_isolation ON public.user_roles
 -- Platform-staff users (institution_id NULL) are invisible to the app role by construction.
 -- Unique platform emails (NULLs are distinct in the composite unique index)
 CREATE UNIQUE INDEX IF NOT EXISTS users_platform_email_uq ON public.users (lower(email)) WHERE institution_id IS NULL;
-ALTER TABLE public.users ADD CONSTRAINT users_email_lower_ck CHECK (email = lower(email)) NOT VALID;
+DO $$ BEGIN ALTER TABLE public.users ADD CONSTRAINT users_email_lower_ck CHECK (email = lower(email)) NOT VALID; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- Money & data sanity
-ALTER TABLE public.payments       ADD CONSTRAINT pay_amount_pos_ck  CHECK (amount_paise > 0) NOT VALID;
-ALTER TABLE public.invoices       ADD CONSTRAINT inv_total_nonneg_ck CHECK (total_paise >= 0) NOT VALID;
-ALTER TABLE public.exam_schedules ADD CONSTRAINT es_marks_ck CHECK (max_marks > 0 AND (pass_marks IS NULL OR pass_marks <= max_marks)) NOT VALID;
-ALTER TABLE public.timetable_slots ADD CONSTRAINT tt_time_ck CHECK (ends_at > starts_at AND weekday BETWEEN 1 AND 7) NOT VALID;
+DO $$ BEGIN ALTER TABLE public.payments       ADD CONSTRAINT pay_amount_pos_ck  CHECK (amount_paise > 0) NOT VALID; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN ALTER TABLE public.invoices       ADD CONSTRAINT inv_total_nonneg_ck CHECK (total_paise >= 0) NOT VALID; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN ALTER TABLE public.exam_schedules ADD CONSTRAINT es_marks_ck CHECK (max_marks > 0 AND (pass_marks IS NULL OR pass_marks <= max_marks)) NOT VALID; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN ALTER TABLE public.timetable_slots ADD CONSTRAINT tt_time_ck CHECK (ends_at > starts_at AND weekday BETWEEN 1 AND 7) NOT VALID; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- Grants. App role: no DDL, no platform tables write.
-GRANT USAGE ON SCHEMA public, app TO eims_app, eims_platform;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO eims_app, eims_platform;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO eims_app, eims_platform;
+GRANT USAGE ON SCHEMA public, app TO eims_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO eims_app;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO eims_app;
 REVOKE INSERT, UPDATE, DELETE ON public.plans, public.permissions, public.role_permissions FROM eims_app;
 
 -- Append-only tables: no UPDATE/DELETE for anyone but the owner
-REVOKE UPDATE, DELETE ON public.audit_logs, public.login_logs, public.ai_usage_logs, public.ai_messages, public.notification_dedupe_keys FROM eims_app, eims_platform;
+REVOKE UPDATE, DELETE ON public.audit_logs, public.login_logs, public.ai_usage_logs, public.ai_messages, public.notification_dedupe_keys FROM eims_app;
 REVOKE UPDATE, DELETE ON public.payments FROM eims_app;  -- status changes go through a SECURITY DEFINER fn in M5

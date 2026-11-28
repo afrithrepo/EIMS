@@ -2,7 +2,7 @@
 import postgres from "postgres";
 import { ALL_PERMISSION_KEYS, ROLE_GRANTS } from "../lib/rbac/permissions";
 
-const sql = postgres(process.env.DATABASE_ADMIN_URL!);
+const sql = postgres(process.env.DATABASE_ADMIN_URL!, { prepare: false });
 const ROLE_NAMES: Record<string, string> = {
   super_admin: "Super Admin", institution_admin: "Institution Administrator", teacher: "Teacher", student: "Student", parent: "Parent/Guardian",
 };

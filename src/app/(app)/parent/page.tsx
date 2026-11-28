@@ -4,6 +4,8 @@ import { requirePrincipal } from "@/lib/auth/principal";
 import { withTenant } from "@/lib/db/tenant";
 import { students } from "@/db/schema/index";
 import { Card, EmptyState, PageHeader } from "@/components/ui/card";
+import { LatestAnnouncements } from "@/components/views/Announcements";
+import { Section } from "@/components/ui/misc";
 
 export const metadata: Metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
@@ -25,6 +27,7 @@ export default async function ParentDashboard() {
           {kids.map((k) => <Card key={k.id}><p className="font-medium text-navy-900">{k.first} {k.last}</p><p className="text-sm text-muted">Admission no. {k.adm}</p></Card>)}
         </div>
       )}
+    <Section title="Latest announcements"><LatestAnnouncements p={p} /></Section>
     </>
   );
 }

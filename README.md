@@ -1,5 +1,5 @@
 # EIMS by Media Hive Solutions
-Multi-tenant, AI-powered Educational Institution Management System. **Status: M1b (app shell + authentication) on top of M1a (data + security foundation).**
+Multi-tenant, AI-powered Educational Institution Management System. **Status: MVP (M1a foundation + M1b auth + core modules + AI assistant). See `docs/DEPLOY.md` for setup, demo accounts and known limitations.**
 
 ## Setup
 ```

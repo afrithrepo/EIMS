@@ -34,6 +34,6 @@ test("public paths", () => {
 test("every role has a nav whose first item is its dashboard and hrefs stay in its space", () => {
   for (const [role, items] of Object.entries(NAV)) {
     assert.equal(items[0].href, roleHome(role));
-    for (const i of items) assert.ok(i.href.startsWith(roleHome(role)) || ["/assistant", "/notifications"].includes(i.href), i.href);
+    for (const i of items) assert.ok(i.href.startsWith(roleHome(role)) || ["/assistant", "/notifications", "/announcements"].includes(i.href), i.href);
   }
 });
