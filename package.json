@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx src/db/migrate.ts",
-    "db:seed:rbac": "tsx src/db/seed-rbac.ts",
+    "db:migrate": "tsx --env-file=.env src/db/migrate.ts",
+    "db:seed:rbac": "tsx --env-file=.env src/db/seed-rbac.ts",
     "test": "vitest run",
     "test:rbac": "node --experimental-strip-types --test tests/rbac.test.ts",
     "dev": "next dev",
@@ -14,7 +14,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test:unit": "node --experimental-strip-types --test tests/rbac.test.ts tests/routes.test.ts",
-    "db:seed:demo": "tsx src/db/seed-demo.ts"
+    "db:seed:demo": "tsx --env-file=.env src/db/seed-demo.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.44.0",
